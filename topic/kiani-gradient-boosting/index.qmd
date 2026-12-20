@@ -10,7 +10,6 @@ format:
     theme: simple
     background-color: "#FFFFFF"
     foreground-color: "#1F2937"
-    css: custom.css
     slide-number: true
     transition: fade
     width: 1280
@@ -36,9 +35,10 @@ bibliography: references.bib
 
 ## What Is Gradient Boosting?
 
-**Gradient Boosting** is a supervised machine learning method that builds a strong predictive model by adding simple models sequentially, usually small decision trees. [@friedman2001boosting]
+**Gradient boosting** builds a predictive model by adding simple models,
+usually small decision trees, in sequence [@friedman2001greedy].
 
-![](assets/boosting_workflow.svg){width=65%}
+![Workflow](assets/workflow.svg){#fig-workflow fig-alt="Tree updates"}
 
 ### How It Works
 
@@ -48,11 +48,14 @@ bibliography: references.bib
 - **Update:** Add the tree's predictions using a learning rate.
 - **Repeat:** Continue adding trees to improve the model.
 
-**In our squared-error regression example, the corrections are residuals: actual minus predicted values.**
+In @fig-workflow, each new tree updates the current prediction.
+For the squared-error example, its target is the residual, or actual minus
+predicted value.
 
 
 ::: notes
-Explain that it belongs to supervised learning and is famous because it often gives high predictive accuracy.
+Explain that gradient boosting is supervised learning. It is often used
+because it can predict accurately.
 :::
 
 ## Why Not Just One Decision Tree?
@@ -71,17 +74,18 @@ A single decision tree is easy to interpret, but it has limitations.
 - Each new tree improves the current model's predictions.
 - Uses a **learning rate** to control the size of corrections.
 
-**Key Idea:** Instead of relying on one tree, Gradient Boosting combines many trees that learn step by step.
+**Key idea:** Gradient boosting combines many trees that learn step by step.
 
 
 ## Step 1: Calculate Prediction Errors
 
-Using data from 442 diabetes patients, we predict disease progression after one year based on BMI.
+Using data from 442 diabetes patients, we predict disease progression after
+one year from body mass index (BMI). Let $y$ be the observed measure and
+$\hat{y}$ its prediction.
 
 $$
-\text{Residual} = y - \hat{y}
+\text{Residual} = y - \hat{y}.
 $$
-
 
 ::: {.columns}
 
@@ -89,13 +93,16 @@ $$
 
 ### Residual Errors
 
-![](assets/step1_residuals.png){width=100%}
+![Residuals](assets/residuals.png){#fig-resid fig-alt="Residuals by BMI"}
 
 :::
 
 ::: {.column width="52%"}
 
-### Python Demonstration
+### Python demonstration
+
+@fig-resid shows the residuals from the initial prediction. The code
+calculates the same residuals for the first six patients.
 
 ```{.python}
 
@@ -127,6 +134,7 @@ First six residuals: `[-1.13, -77.13, -11.13, 53.87, -17.13, -55.13]`
 ## Step 2: Fit a Tree to the Errors
 
 A small decision tree learns patterns in the residual errors.
+The split in @fig-tree assigns a mean residual correction to each BMI group.
 
 ::: {.columns}
 
@@ -134,7 +142,7 @@ A small decision tree learns patterns in the residual errors.
 
 ### Decision Tree
 
-![](assets/step2_tree.png){width=100% height=350px}
+![Tree](assets/residual-tree.png){#fig-tree fig-alt="BMI splits"}
 :::
 
 ::: {.column width="52%"}
@@ -163,18 +171,19 @@ print(np.round(corrections[:6], 2))
 
 :::
 
-**Main Idea:** The tree learns corrections to the current predictions.
+**Main idea:** The tree learns corrections to the current predictions.
 
 ---
 
 
 ## Step 3: Add the Corrections
 
-The new tree's predictions are added to the current model
-using a learning rate.
+The new tree's predictions are added to the current model using a learning
+rate. Let $F_{\text{old}}(x)$ be the current prediction, $h(x)$ the new
+tree's correction, and $\eta$ the learning rate.
 
 $$
-F_{\text{new}}(x) = F_{\text{old}}(x) + \eta h(x)
+F_{\text{new}}(x) = F_{\text{old}}(x) + \eta h(x),
 $$
 
 ::: {.columns}
@@ -183,7 +192,7 @@ $$
 
 ### Updated Prediction
 
-![](assets/step3_predictions.png){width=100%}
+![Update](assets/update.png){#fig-update fig-alt="Updated predictions"}
 :::
 
 ::: {.column width="52%"}
@@ -211,8 +220,8 @@ print(np.round(new_prediction[:6], 2))
 
 :::
 
-**Main Idea:** The model improves predictions by adding
-part of the correction from the new tree.
+@fig-update shows the predictions after this update. The model
+adds part of the correction from the new tree.
 
 
 ## 2026 EPA Fuel Economy Dataset
@@ -255,7 +264,8 @@ using vehicle characteristics?
 
 **Machine Learning Method:** Gradient Boosting Regression
 
-**Source:** [EPA Fuel Economy Data](https://www.fueleconomy.gov/feg/download.shtml) [@epa-fuel-economy]
+**Source:** [EPA data files](https://www.fueleconomy.gov/feg/download.shtml)
+[@epa2026fueldata].
 
 ## Data Preparation and Model Settings
 
@@ -276,13 +286,14 @@ using vehicle characteristics?
 
 **Random seed:** 2026
 
-**Implementation:** Scikit-learn's GradientBoostingRegressor [@sklearn-gb].
+**Implementation:** Scikit-learn's `GradientBoostingRegressor`
+[@sklearn2026gradient].
 
 ## Model Performance: 2026 EPA Data
 
 We compared three machine learning models on the same test set.
 
-| Model | RMSE (MPG) | R-Squared |
+| Model | RMSE (MPG) | $R^2$ |
 |---|---:|---:|
 | Decision Tree | 4.53 | 0.632 |
 | Random Forest | 3.83 | 0.736 |
@@ -291,11 +302,12 @@ We compared three machine learning models on the same test set.
 ### Random Forest vs. Gradient Boosting
 
 - **Random Forest:** Builds trees independently and averages their predictions.
-- **Gradient Boosting:** Builds trees sequentially; each new tree corrects the current model's errors.
+- **Gradient boosting:** Builds trees sequentially; each new tree corrects
+  the current model's errors.
 
 ### Key Findings
 
-- **Gradient Boosting:** Lowest RMSE (2.78 MPG) and highest R² (0.862).
+- **Gradient boosting:** Lowest RMSE (2.78 MPG) and highest $R^2$ (0.862).
 - **Improvement:** Approximately 39% lower RMSE than a single Decision Tree.
 
 **Evaluation:** 168 held-out test vehicles.
@@ -310,11 +322,13 @@ validation error.
 
 **2026 EPA Data — Gradient Boosting Regression**
 
+The points in @fig-fuel compare predicted MPG with observed MPG.
+
 ::: {.columns}
 
 ::: {.column width="62%"}
 
-![](assets/actual_vs_predicted.png){height=400px}
+![Predictions](assets/fuel.svg){#fig-fuel fig-alt="Predicted vs observed MPG"}
 
 :::
 
@@ -331,7 +345,7 @@ validation error.
 ### Model Performance
 
 - **RMSE:** 2.78 MPG
-- **R²:** 0.862
+- $R^2$: 0.862
 
 :::
 
@@ -342,11 +356,13 @@ validation error.
 
 **2026 EPA Data — Gradient Boosting Regression**
 
+@fig-stage shows how validation MSE changed as trees were added.
+
 ::: {.columns}
 
 ::: {.column width="62%"}
 
-![](assets/staged_mse.svg){height=400px}
+![MSE](assets/stage.svg){#fig-stage fig-alt="MSE by stage"}
 
 :::
 
@@ -375,11 +391,13 @@ The test set was reserved for final model evaluation.
 
 **Which vehicle characteristics influence MPG predictions?**
 
+@fig-importance ranks the model's feature-importance scores.
+
 ::: {.columns}
 
 ::: {.column width="62%"}
 
-![](assets/feature_importance.svg){height=400px}
+![Importance](assets/importance.svg){#fig-importance fig-alt="Feature scores"}
 :::
 
 ::: {.column width="38%"}
